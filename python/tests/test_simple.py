@@ -220,6 +220,19 @@ class SimpleTests(unittest.TestCase):
         logger.info("About to cleanup(True)")
         vmec.cleanup(True)
 
+    def test_free_boundary_mgrid_resolution(self):
+        """
+        The free-boundary solution on a 50 mm mgrid (33 x 37 nodes) must
+        agree with the limit of vanishing mgrid spacing, raxis = 1.600545 m
+        and volume = 5.35831 m^3, extrapolated from bilinear interpolation
+        on 3.1 mm and 1.6 mm grids. Bilinear interpolation of the 50 mm
+        grid moves the axis by 48 mm, cubic interpolation by 0.2 mm.
+        """
+        ier, raxis, volume = run_free_boundary('mgrid_coarse', 33, 37)
+        self.assertEqual(ier, 11)
+        self.assertLess(abs(raxis - 1.600545), 1.0e-3)
+        self.assertLess(abs(volume / 5.35831 - 1), 1.0e-3)
+
     def test_free_boundary_second_run(self):
         """
         A second free-boundary run in the same process gives the same result.
